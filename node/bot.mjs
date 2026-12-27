@@ -30,7 +30,7 @@ const ASSET_CLASS = 'prediction';
 const TIME_IN_FORCE = 'gtc';
 // What one contract is worth at a price of 1: a contract settles at $1 or $0.
 const UNIT_MULTIPLIER = 1;
-// Decimals a partial sell is rounded down to; a full close sends the exact quantity held.
+// Decimals all orders are rounded down to (0.01) — a full close too, so the qty is a valid increment.
 const QTY_DECIMALS = 2;
 // How far the fast average must sit from the slow one, as a fraction, before the bot acts.
 const SIGNAL_THRESHOLD = 0.004;
@@ -316,7 +316,7 @@ async function step(state) {
         time_in_force: TIME_IN_FORCE,
       };
     } else {
-      const sellQty = targetNotional === 0 ? pos.qtyText : floorQty(Math.min(pos.qty, Math.abs(deltaNotional) / unitValue));
+      const sellQty = floorQty(targetNotional === 0 ? pos.qty : Math.min(pos.qty, Math.abs(deltaNotional) / unitValue));
       if (!(Number(sellQty) > 0)) continue;
       orderRequest = {
         client_order_id: clientOrderId,
